@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Departments{% endblock %}
+{% block page_title %}Departments{% endblock %}
+{% block page_subtitle %}Manage company departments{% endblock %}
+
+{% block content %}
+{% if error %}
+<div class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card-modern">
+            <div class="card-header-modern">
+                <h5 class="mb-0"><i class="bi bi-plus-circle-fill me-2"></i>Add Department</h5>
+            </div>
+            <div class="card-body p-4">
+                <form action="/departments/add" method="post" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label required">Department Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g. Engineering" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="3"
+                                  placeholder="Brief description..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary-custom w-100">
+                        <i class="bi bi-plus-lg me-2"></i>Add Department
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card-modern">
+            <div class="card-header-modern">
+                <h5 class="mb-0"><i class="bi bi-diagram-3-fill me-2"></i>All Departments</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-modern mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Department Name</th>
+                            <th>Description</th>
+                            <th>Employees</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if dept_data %}
+                        {% for item in dept_data %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="dept-icon-bubble">
+                                        <i class="bi bi-briefcase-fill"></i>
+                                    </div>
+                                    <span class="fw-semibold">{{ item.dept.name }}</span>
+                                </div>
+                            </td>
+                            <td class="text-muted small">{{ item.dept.description or "—" }}</td>
+                            <td>
+                                <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill">
+                                    {{ item.employee_count }}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-action-delete"
+                                        onclick="confirmDeleteDept({{ item.dept.id }}, '{{ item.dept.name }}', {{ item.employee_count }})">
+                                    <i class="bi bi-trash-fill"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <i class="bi bi-diagram-3 fs-1 text-muted mb-3 d-block"></i>
+                                <h6 class="text-muted">No departments yet</h6>
+                                <p class="text-muted small">Use the form to create your first department.</p>
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteDeptModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4">
+            <div class="modal-body text-center p-4">
+                <i class="bi bi-exclamation-triangle-fill text-danger fs-1 mb-3 d-block"></i>
+                <h5 class="fw-bold">Delete Department?</h5>
+                <p class="text-muted" id="deleteDeptMsg">This action cannot be undone.</p>
+                <div class="d-flex gap-2 justify-content-center mt-4">
+                    <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger px-4" id="confirmDeptDeleteBtn">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let deleteDeptId = null;
+function confirmDeleteDept(id, name, count) {
+    deleteDeptId = id;
+    const msg = count > 0
+        ? `Deleting "${name}" is blocked — ${count} employee(s) assigned. Remove them first.`
+        : `Are you sure you want to delete the "${name}" department?`;
+    document.getElementById("deleteDeptMsg").textContent = msg;
+    document.getElementById("confirmDeptDeleteBtn").disabled = count > 0;
+    new bootstrap.Modal(document.getElementById("deleteDeptModal")).show();
+}
+document.getElementById("confirmDeptDeleteBtn").addEventListener("click", function () {
+    if (deleteDeptId) {
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = `/departments/${deleteDeptId}/delete`;
+        document.body.appendChild(form);
+        form.submit();
+    }
+});
+</script>
+{% endblock %}

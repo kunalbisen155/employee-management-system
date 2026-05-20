@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Salary{% endblock %}
+{% block page_title %}Salary Management{% endblock %}
+{% block page_subtitle %}Payroll overview for active employees{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card stat-card-purple">
+            <div class="stat-card-icon"><i class="bi bi-currency-rupee"></i></div>
+            <div class="stat-card-content">
+                <div class="stat-number">₹{{ "{:,.0f}".format(total_salary) }}</div>
+                <div class="stat-label">Total Monthly Payroll</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card stat-card-green">
+            <div class="stat-card-icon"><i class="bi bi-graph-up-arrow"></i></div>
+            <div class="stat-card-content">
+                <div class="stat-number">₹{{ "{:,.0f}".format(highest_salary) }}</div>
+                <div class="stat-label">Highest Salary</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card stat-card-orange">
+            <div class="stat-card-icon"><i class="bi bi-graph-down-arrow"></i></div>
+            <div class="stat-card-content">
+                <div class="stat-number">₹{{ "{:,.0f}".format(lowest_salary) }}</div>
+                <div class="stat-label">Lowest Salary</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card stat-card-teal">
+            <div class="stat-card-icon"><i class="bi bi-calculator-fill"></i></div>
+            <div class="stat-card-content">
+                <div class="stat-number">₹{{ "{:,.0f}".format(average_salary) }}</div>
+                <div class="stat-label">Average Salary</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card-modern">
+            <div class="card-header-modern">
+                <h6 class="mb-0 fw-semibold"><i class="bi bi-list-ol me-2"></i>Employee Salary List (Active)</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-modern mb-0">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Department</th>
+                            <th>Position</th>
+                            <th>Monthly Salary</th>
+                            <th>Annual CTC</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for emp in employees %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="emp-avatar emp-avatar-sm">{{ emp.first_name[0] }}{{ emp.last_name[0] }}</div>
+                                    <div>
+                                        <div class="fw-semibold">{{ emp.full_name }}</div>
+                                        <small class="text-muted">{{ emp.employee_id }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ emp.department.name if emp.department else "—" }}</td>
+                            <td>{{ emp.position }}</td>
+                            <td class="fw-semibold text-success">₹{{ "{:,.0f}".format(emp.salary) }}</td>
+                            <td class="text-muted">₹{{ "{:,.0f}".format(emp.salary * 12) }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">No active employees found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card-modern">
+            <div class="card-header-modern">
+                <h6 class="mb-0 fw-semibold"><i class="bi bi-diagram-3 me-2"></i>Dept. Payroll Breakdown</h6>
+            </div>
+            <div class="card-body p-3">
+                {% for dept in dept_salary %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="fw-semibold small">{{ dept.name }}</span>
+                        <span class="text-muted small">₹{{ "{:,.0f}".format(dept.total) }}</span>
+                    </div>
+                    <div class="progress" style="height:8px;border-radius:4px;">
+                        <div class="progress-bar bg-success" role="progressbar"
+                             style="width: {% if total_salary > 0 %}{{ (dept.total / total_salary * 100)|int }}{% else %}0{% endif %}%; border-radius:4px;">
+                        </div>
+                    </div>
+                    <small class="text-muted">{{ dept.count }} employee(s)</small>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-4">No department data yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
